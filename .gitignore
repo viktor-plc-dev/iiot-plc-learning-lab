@@ -1,0 +1,24 @@
+﻿# Временные файлы CODESYS и ПЛК
+*.compileinfo
+*.bootinfo
+*.bootinfo_guids
+*.opt
+*.bak
+*~
+*.tmp
+
+# Системные файлы Windows
+Thumbs.db
+desktop.ini
+
+# Секреты, пароли и сертификаты
+.env
+*.pem
+*.key
+*.crt
+
+# Логи и локальные БД
+*.log
+*.sqlite
+*.db
+data/
