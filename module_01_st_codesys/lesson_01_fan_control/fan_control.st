@@ -4,9 +4,6 @@ VAR
     bStop          : BOOL := TRUE;
     rTemp          : REAL := 25.0;
     a              : BOOL; // Самоподхват запуска
-    b              : BOOL; // Защёлка аварии перегрева
-    c              : BOOL; // Флаг: температура > 85.0
-    d              : BOOL; // Флаг: температура >= 70.0
     fbOffDelay     : TOF;  // Таймер продувки 10 сек
 END_VAR
 VAR_OUTPUT
@@ -14,17 +11,13 @@ VAR_OUTPUT
     bOverheatAlarm : BOOL;
 END_VAR
 
-// Цепь 0001: Самоподхват пуска
-a := (bStart OR a) AND (NOT b) AND bStop;
+(* 1. Самоблокировка пуска с учетом стопа и аварии *)
+a := (bStart OR a) AND (NOT bOverheatAlarm) AND bStop;
 
-// Цепь 0002: Таймер продувки и выход на вентилятор
+(* 2. Таймер задержки отключения вентилятора на 10 секунд *)
 fbOffDelay(IN := a, PT := T#10s);
-bFan := fbOffDelay.Q AND (NOT b);
+bFan := fbOffDelay.Q AND (NOT bOverheatAlarm);
 
-// Цепь 0003 и 0004: Сравнения температуры
-c := rTemp > 85.0;
-d := rTemp >= 70.0;
+(* 3. Логика аварии перегрева с гистерезисом (вкл > 85, сброс < 70 или при нажатии Пуск) *)
+bOverheatAlarm := ((rTemp > 85.0) OR bOverheatAlarm) AND ((rTemp >= 70.0) OR (NOT bStart));
 
-// Цепь 0005: Защёлка аварии со сбросом по bStart при температуре < 70.0
-b := (c OR b) AND (d OR NOT bStart);
-bOverheatAlarm := b;
